@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="elegance">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponto Elegante — Controle de Jornada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root,
+        [data-theme="elegance"] {
+            --bg-page: #f8fafc;
+            --bg-surface: rgba(255, 255, 255, 0.94);
+            --bg-header: rgba(255, 255, 255, 0.96);
+            --bg-subtle: #f1f5f9;
+            --bg-pill-nav: #f1f5f9;
+            --bg-active-tab: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent: #4f46e5;
+            --accent-hover: #4338ca;
+            --accent-soft: #eef2ff;
+            --accent-text: #4338ca;
+        }
+
+        [data-theme="claro"] {
+            --bg-page: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-header: #ffffff;
+            --bg-subtle: #f8fafc;
+            --bg-pill-nav: #f1f5f9;
+            --bg-active-tab: #ffffff;
+            --text-primary: #09090b;
+            --text-secondary: #3f3f46;
+            --text-muted: #71717a;
+            --border-color: #e4e4e7;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --accent-text: #1d4ed8;
+        }
+
+        [data-theme="escuro"] {
+            --bg-page: #090d16;
+            --bg-surface: rgba(15, 23, 42, 0.92);
+            --bg-header: rgba(15, 23, 42, 0.96);
+            --bg-subtle: #1e293b;
+            --bg-pill-nav: #1e293b;
+            --bg-active-tab: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+            --accent: #6366f1;
+            --accent-hover: #818cf8;
+            --accent-soft: rgba(99, 102, 241, 0.16);
+            --accent-text: #a5b4fc;
+        }
+
+        [data-theme="arctic"] {
+            --bg-page: #eef7fc;
+            --bg-surface: rgba(255, 255, 255, 0.9);
+            --bg-header: rgba(240, 249, 255, 0.95);
+            --bg-subtle: #e0f2fe;
+            --bg-pill-nav: #e0f2fe;
+            --bg-active-tab: #ffffff;
+            --text-primary: #0c4a6e;
+            --text-secondary: #0369a1;
+            --text-muted: #0284c7;
+            --border-color: #bae6fd;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --accent-soft: #e0f2fe;
+            --accent-text: #0369a1;
+        }
+
+        [data-theme="cyber"] {
+            --bg-page: #070514;
+            --bg-surface: rgba(19, 14, 42, 0.92);
+            --bg-header: rgba(15, 11, 34, 0.96);
+            --bg-subtle: #1e1642;
+            --bg-pill-nav: #1a123a;
+            --bg-active-tab: #291c5c;
+            --text-primary: #f5f3ff;
+            --text-secondary: #c4b5fd;
+            --text-muted: #a78bfa;
+            --border-color: #31216e;
+            --accent: #d946ef;
+            --accent-hover: #e879f9;
+            --accent-soft: rgba(217, 70, 239, 0.16);
+            --accent-text: #f0abfc;
+        }
+
+        [data-theme="aqua"] {
+            --bg-page: #041c24;
+            --bg-surface: rgba(8, 39, 49, 0.92);
+            --bg-header: rgba(6, 31, 40, 0.96);
+            --bg-subtle: #0e3a48;
+            --bg-pill-nav: #0b303c;
+            --bg-active-tab: #124859;
+            --text-primary: #ecfeff;
+            --text-secondary: #a5f3fc;
+            --text-muted: #67e8f9;
+            --border-color: #164e63;
+            --accent: #06b6d4;
+            --accent-hover: #22d3ee;
+            --accent-soft: rgba(6, 182, 212, 0.16);
+            --accent-text: #67e8f9;
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .theme-header {
+            background-color: var(--bg-header);
+            border-color: var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-nav {
+            background-color: var(--bg-pill-nav);
+        }
+
+        .glass-card {
+            background: var(--bg-surface);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle);
+            border-color: var(--border-color);
+        }
+
+        .theme-text-primary { color: var(--text-primary); }
+        .theme-text-secondary { color: var(--text-secondary); }
+        .theme-text-muted { color: var(--text-muted); }
+        .theme-border { border-color: var(--border-color); }
+
+        .theme-accent-btn {
+            background-color: var(--accent);
+            color: #ffffff;
+        }
+        .theme-accent-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .theme-accent-soft {
+            background-color: var(--accent-soft);
+            color: var(--accent-text);
+        }
+
+        .theme-input {
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            border-color: var(--border-color);
+        }
+        .theme-input:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: 1px;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        @keyframes pulse-soft {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        .animate-pulse-soft {
+            animation: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @media print {
+            body { background: #fff !important; color: #0f172a !important; }
+            header, #toastContainer, .no-print { display: none !important; }
+            main { max-width: 100% !important; padding: 0 !important; }
+            .glass-card { background: #fff !important; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+            #viewHoje, #viewRelatorios, #viewConfiguracoes { display: none !important; }
+            #viewEspelho { display: block !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- Toast / Notificação Flutuante -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Cabeçalho Superior -->
+    <header class="theme-header border-b sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 sm:py-0 sm:h-16 flex flex-col lg:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl theme-accent-btn flex items-center justify-center shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight theme-text-primary leading-none">Ponto Elegante</h1>
+                        <span id="headerGoalSubtitle" class="text-[11px] font-medium theme-text-muted">Jornada Semanal: 40h 00m</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navegação Principal em 4 Abas -->
+            <nav class="theme-nav flex items-center p-1 rounded-xl w-full lg:w-auto overflow-x-auto gap-1">
+                <button id="navHoje" onclick="switchTab('hoje')" class="flex-1 lg:flex-initial whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    1. Registro Diário
+                </button>
+                <button id="navRelatorios" onclick="switchTab('relatorios')" class="flex-1 lg:flex-initial whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    2. Relatório e exportação
+                </button>
+                <button id="navEspelho" onclick="switchTab('espelho')" class="flex-1 lg:flex-initial whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    <span>3. Espelho detalhado</span>
+                    <span id="navEspelhoCount" class="font-mono text-[10px] px-1.5 py-0.5 rounded-full theme-subtle theme-text-secondary">0</span>
+                </button>
+                <button id="navConfiguracoes" onclick="switchTab('configuracoes')" class="flex-1 lg:flex-initial whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+                    4. Configurações
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Conteúdo Principal -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ======================================================================
+             ABA 1: REGISTRO DIÁRIO
+             ====================================================================== -->
+        <section id="viewHoje" class="space-y-6">
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Relógio Digital Local -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-3">
+                            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 text-xs font-medium">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse-soft"></span>
+                                Horário Local Sincronizado
+                            </div>
+                            <span id="todayDayTypeBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold theme-accent-soft">
+                                Dia Normal
+                            </span>
+                        </div>
+                        <div id="liveClock" class="font-mono text-4xl sm:text-5xl font-bold tracking-tight theme-text-primary tabular-nums">
+                            00:00:00
+                        </div>
+                        <p id="liveDateFull" class="text-sm theme-text-muted mt-1.5 capitalize">
+                            Carregando data...
+                        </p>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t theme-border space-y-2.5 text-xs theme-text-muted">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span>Tipo de Dia Hoje:</span>
+                            <select id="todayDayTypeSelect" onchange="changeTodayDayType(this.value)" class="theme-input px-2.5 py-1 rounded-lg border text-xs font-semibold">
+                                <option value="normal">Dia Normal</option>
+                                <option value="folga">Folga</option>
+                                <option value="feriado_folga">Feriado (Folga)</option>
+                                <option value="feriado_trabalhado">Feriado Trabalhado</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span>Tempo de Almoço:</span>
+                            <select id="todayLunchDurationSelect" onchange="handleLunchDurationChange(this.value)" class="theme-input px-2.5 py-1 rounded-lg border text-xs font-mono font-semibold">
+                                <option value="60">1h (01:00)</option>
+                                <option value="75">1h15 (01:15)</option>
+                                <option value="90">1h30 (01:30)</option>
+                                <option value="120">2h (02:00)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Painel de Marcação de Ponto -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-base font-semibold theme-text-primary">Registrar Marcação</h2>
+                            <p class="text-xs theme-text-muted">Clique no botão correspondente ao momento atual da sua jornada</p>
+                        </div>
+                        <button type="button" onclick="openEditModal(getTodayLocalStr())" class="inline-flex items-center gap-1.5 text-xs font-medium theme-accent-soft px-3 py-2 rounded-xl transition-colors">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                            Ajustar Hoje / Tipo / Obs.
+                        </button>
+                    </div>
+
+                    <!-- 4 Botões de Ponto -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button type="button" id="btnEntrada" onclick="requestPunch('entrada')" class="group flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle hover:border-indigo-500 transition-all text-left active:scale-[0.98]">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">1. Entrada</span>
+                            <span id="valEntrada" class="font-mono text-lg font-bold theme-text-primary mt-1">--:--</span>
+                            <span id="statusEntrada" class="text-[11px] font-medium mt-1">Registrar</span>
+                        </button>
+
+                        <button type="button" id="btnSaidaAlmoco" onclick="requestPunch('saidaAlmoco')" class="group flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle hover:border-amber-500 transition-all text-left active:scale-[0.98]">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">2. Saída Almoço</span>
+                            <span id="valSaidaAlmoco" class="font-mono text-lg font-bold theme-text-primary mt-1">--:--</span>
+                            <span id="statusSaidaAlmoco" class="text-[11px] font-medium mt-1">Aguardando</span>
+                        </button>
+
+                        <button type="button" id="btnVoltaAlmoco" onclick="requestPunch('voltaAlmoco')" class="group flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle hover:border-teal-500 transition-all text-left active:scale-[0.98]">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">3. Volta Almoço</span>
+                            <span id="valVoltaAlmoco" class="font-mono text-lg font-bold theme-text-primary mt-1">--:--</span>
+                            <span id="statusVoltaAlmoco" class="text-[11px] font-medium mt-1">Aguardando</span>
+                        </button>
+
+                        <button type="button" id="btnSaida" onclick="requestPunch('saida')" class="group flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle hover:border-emerald-500 transition-all text-left active:scale-[0.98]">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider theme-text-muted">4. Saída</span>
+                            <span id="valSaida" class="font-mono text-lg font-bold theme-text-primary mt-1">--:--</span>
+                            <span id="statusSaida" class="text-[11px] font-medium mt-1">Aguardando</span>
+                        </button>
+                    </div>
+
+                    <!-- Observação Rápida Direta do Dia -->
+                    <div class="mt-4 flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="quickTodayObs" placeholder="Observação ou justificativa de hoje (ex: home office, consulta...)" class="theme-input flex-1 px-3 py-2 rounded-xl border text-xs">
+                        <button type="button" onclick="saveQuickTodayObs()" class="px-3.5 py-2 rounded-xl text-xs font-medium theme-accent-btn transition-colors whitespace-nowrap">
+                            Salvar Obs.
+                        </button>
+                    </div>
+
+                    <!-- Barra de Progresso da Meta Diária -->
+                    <div class="mt-5 pt-4 border-t theme-border">
+                        <div class="flex items-center justify-between text-xs mb-1.5">
+                            <span class="font-medium theme-text-secondary">Progresso da Meta Diária (<strong id="goalLabelInline" class="theme-text-primary">08h 00m</strong>)</span>
+                            <span id="todayProgressText" class="font-mono font-semibold" style="color: var(--accent-text)">00h 00m / 08h 00m (0%)</span>
+                        </div>
+                        <div class="w-full h-2.5 theme-subtle rounded-full overflow-hidden">
+                            <div id="todayProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Indicadores do Dia e Banco de Horas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Trabalhado Hoje</span>
+                    <div id="kpiTodayWorked" class="font-mono text-2xl font-bold theme-text-primary mt-1">00h 00m</div>
+                    <p id="kpiTodaySub" class="text-xs theme-text-muted mt-1">Meta diária: 08h 00m</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Saldo do Dia</span>
+                    <div id="kpiTodayBalance" class="font-mono text-2xl font-bold theme-text-secondary mt-1">-08h 00m</div>
+                    <p id="kpiTodayBalanceSub" class="text-xs theme-text-muted mt-1">Em relação à meta do dia</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Previsão de Saída / Restante</span>
+                    <div id="kpiTodayRemaining" class="font-mono text-2xl font-bold mt-1" style="color: var(--accent-text)">08h 00m</div>
+                    <p id="kpiEstimatedExit" class="text-xs theme-text-muted mt-1">Para cumprir jornada</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Saldo Geral Acumulado</span>
+                    <div id="kpiTotalBalance" class="font-mono text-2xl font-bold text-emerald-500 mt-1">+00h 00m</div>
+                    <p id="kpiTotalBalanceSub" class="text-xs theme-text-muted mt-1">Modelo: Semanal (Seg-Dom)</p>
+                </div>
+            </div>
+
+            <!-- Últimos Registros (Resumo Rápido) -->
+            <div class="glass-card rounded-2xl shadow-xs overflow-hidden">
+                <div class="px-6 py-4 border-b theme-border flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-semibold theme-text-primary">Histórico Recente</h3>
+                        <p class="text-xs theme-text-muted">Resumo rápido dos últimos 5 registros para conferência imediata</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="switchTab('espelho')" class="px-3 py-1.5 rounded-xl text-xs font-medium border theme-border theme-text-secondary transition-colors">
+                            Ver Espelho Completo →
+                        </button>
+                        <button type="button" onclick="openEditModal()" class="px-3 py-1.5 rounded-xl text-xs font-medium theme-accent-btn transition-colors">
+                            + Lançamento Manual
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="theme-subtle border-b theme-border text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                                <th class="py-3 px-4">Data</th>
+                                <th class="py-3 px-4">Tipo Dia</th>
+                                <th class="py-3 px-4">Entrada</th>
+                                <th class="py-3 px-4">Saída Almoço</th>
+                                <th class="py-3 px-4">Volta Almoço</th>
+                                <th class="py-3 px-4">Saída</th>
+                                <th class="py-3 px-4">Total</th>
+                                <th class="py-3 px-4">Saldo</th>
+                                <th class="py-3 px-4 text-right">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTableBody" class="divide-y theme-border text-sm">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             ABA 2: RELATÓRIO E EXPORTAÇÃO
+             ====================================================================== -->
+        <section id="viewRelatorios" class="hidden space-y-6">
+
+            <!-- Barra de Filtros de Período -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                    <div class="space-y-3 flex-1">
+                        <div>
+                            <h2 class="text-base font-semibold theme-text-primary">Período de Análise do Relatório</h2>
+                            <p class="text-xs theme-text-muted">Os indicadores consolidados e o Espelho Detalhado seguem este intervalo. Para exportar dados, acesse a aba <strong>4. Configurações</strong>.</p>
+                        </div>
+
+                        <!-- Atalhos Rápidos -->
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setQuickPeriod('mesAtual')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Mês Atual
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('ultimos7')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Últimos 7 dias
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('ultimos15')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Últimos 15 dias
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('mesAnterior')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Mês Anterior
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inputs Data Início e Data Fim -->
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label for="filterDataInicio" class="block text-xs font-medium theme-text-secondary mb-1">Data Inicial</label>
+                            <input type="date" id="filterDataInicio" onchange="syncPeriodInputs('relatorios')" class="theme-input px-3 py-2 rounded-xl border text-sm font-mono">
+                        </div>
+                        <div>
+                            <label for="filterDataFim" class="block text-xs font-medium theme-text-secondary mb-1">Data Final</label>
+                            <input type="date" id="filterDataFim" onchange="syncPeriodInputs('relatorios')" class="theme-input px-3 py-2 rounded-xl border text-sm font-mono">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cartões de Indicadores Consolidados do Período -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Total Trabalhado</span>
+                    <div id="repTotalWorked" class="font-mono text-2xl font-bold theme-text-primary mt-1">00h 00m</div>
+                    <p id="repPeriodLabel" class="text-xs theme-text-muted mt-1">--/--/---- a --/--/----</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Meta Esperada do Período</span>
+                    <div id="repExpectedTotal" class="font-mono text-2xl font-bold mt-1" style="color: var(--accent-text)">00h 00m</div>
+                    <p id="repExpectedSub" class="text-xs theme-text-muted mt-1">Base: jornada configurada</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Saldo Acumulado (Banco)</span>
+                    <div id="repPeriodBalance" class="font-mono text-2xl font-bold text-emerald-500 mt-1">+00h 00m</div>
+                    <p id="repDailyAvgLabel" class="text-xs theme-text-muted mt-1">Média diária: 00h 00m</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 shadow-xs">
+                    <span class="text-xs font-medium theme-text-muted">Dias Trabalhados</span>
+                    <div id="repDaysCount" class="font-mono text-2xl font-bold theme-text-primary mt-1">0</div>
+                    <p id="repDayBreakdown" class="text-xs theme-text-muted mt-1">Folgas/Feriados: 0</p>
+                </div>
+            </div>
+
+            <!-- Atalho para Espelho Detalhado ou Configurações -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base font-semibold theme-text-primary">Conferência e Exportação</h3>
+                    <p class="text-xs theme-text-muted mt-0.5">Consulte o detalhamento dia a dia no Espelho ou exporte CSV/PDF/Resumo em Configurações.</p>
+                </div>
+                <div class="flex flex-wrap gap-2.5">
+                    <button type="button" onclick="switchTab('espelho')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border theme-border theme-text-secondary">
+                        Abrir Espelho Detalhado
+                    </button>
+                    <button type="button" onclick="switchTab('configuracoes')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold theme-accent-btn">
+                        Ir para Exportação e Temas
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             ABA 3: ESPELHO DETALHADO
+             ====================================================================== -->
+        <section id="viewEspelho" class="hidden space-y-6">
+
+            <!-- Cabeçalho e Filtro Sincronizado do Espelho Detalhado -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs no-print">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div class="space-y-2.5">
+                        <div>
+                            <h2 class="text-base font-semibold theme-text-primary">Espelho de Ponto Detalhado</h2>
+                            <p class="text-xs theme-text-muted">Conferência analítica dia a dia com tipo de dia (Normal, Folga, Feriado), marcações, intervalos e edição direta.</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="setQuickPeriod('mesAtual')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Mês Atual
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('ultimos7')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Últimos 7 dias
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('ultimos15')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Últimos 15 dias
+                            </button>
+                            <button type="button" onclick="setQuickPeriod('mesAnterior')" class="px-3 py-1.5 rounded-lg text-xs font-medium theme-subtle border theme-text-secondary transition-colors">
+                                Mês Anterior
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label for="espelhoDataInicio" class="block text-xs font-medium theme-text-secondary mb-1">Data Inicial</label>
+                            <input type="date" id="espelhoDataInicio" onchange="syncPeriodInputs('espelho')" class="theme-input px-3 py-2 rounded-xl border text-sm font-mono">
+                        </div>
+                        <div>
+                            <label for="espelhoDataFim" class="block text-xs font-medium theme-text-secondary mb-1">Data Final</label>
+                            <input type="date" id="espelhoDataFim" onchange="syncPeriodInputs('espelho')" class="theme-input px-3 py-2 rounded-xl border text-sm font-mono">
+                        </div>
+                        <button type="button" onclick="openEditModal()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold theme-accent-btn shadow-xs transition-colors">
+                            + Novo Registro
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela Detalhada Linha a Linha com Totalização no Rodapé -->
+            <div class="glass-card rounded-2xl shadow-xs overflow-hidden">
+                <div class="px-6 py-4 border-b theme-border flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base font-semibold theme-text-primary">Registros do Período</h3>
+                        <p id="espelhoTableSubtitle" class="text-xs theme-text-muted">Exibindo registros filtrados</p>
+                    </div>
+                    <div class="flex items-center gap-2 no-print">
+                        <button type="button" onclick="seedSampleData()" class="px-3 py-1.5 rounded-xl text-xs font-medium border theme-border theme-text-secondary transition-colors">
+                            Popular Dados de Exemplo
+                        </button>
+                        <button type="button" onclick="exportReportCSV()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition-colors">
+                            Baixar CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="theme-subtle border-b theme-border text-[11px] font-semibold uppercase tracking-wider theme-text-muted">
+                                <th class="py-3 px-3.5">Data</th>
+                                <th class="py-3 px-3">Dia</th>
+                                <th class="py-3 px-3">Tipo de Dia</th>
+                                <th class="py-3 px-3">1ª Entrada</th>
+                                <th class="py-3 px-3">1ª Saída</th>
+                                <th class="py-3 px-3">Intervalo</th>
+                                <th class="py-3 px-3">2ª Entrada</th>
+                                <th class="py-3 px-3">2ª Saída</th>
+                                <th class="py-3 px-3">Total Trab.</th>
+                                <th class="py-3 px-3">Meta</th>
+                                <th class="py-3 px-3">Saldo</th>
+                                <th class="py-3 px-3">Observações</th>
+                                <th class="py-3 px-3.5 text-right no-print">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="espelhoTableBody" class="divide-y theme-border text-sm">
+                            <!-- Preenchido via JS -->
+                        </tbody>
+                        <tfoot id="espelhoTableFoot" class="theme-subtle border-t-2 theme-border font-semibold text-xs theme-text-primary">
+                            <!-- Linha de totalização preenchida via JS -->
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================
+             ABA 4: CONFIGURAÇÕES
+             ====================================================================== -->
+        <section id="viewConfiguracoes" class="hidden space-y-6">
+
+            <!-- Jornada de Trabalho Calculada Automaticamente -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs space-y-6">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold theme-text-primary">Jornada de Trabalho (Cálculo Automático)</h2>
+                        <p class="text-xs theme-text-muted">Selecione a carga semanal, o almoço, o horário de entrada e os dias de folga.</p>
+                    </div>
+                    <span id="weeklyDistributionBadge" class="font-mono text-xs font-semibold px-3 py-1.5 rounded-xl theme-accent-soft">
+                        Distribuído: 40h 00m / 40h 00m
+                    </span>
+                </div>
+
+                <!-- ETAPA 1: Carga Semanal, Almoço, Horário de Entrada + Previsão de Saída, Modelo e Adicional HE -->
+                <div class="space-y-4 pt-2 border-t theme-border">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full theme-accent-btn text-xs font-bold flex items-center justify-center">1</span>
+                        <h3 class="text-sm font-semibold theme-text-primary">Carga Horária Semanal, Intervalo e Horário Base</h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="cfgWeeklyHours" class="block text-xs font-semibold theme-text-secondary mb-1.5">Carga Horária Semanal</label>
+                            <select id="cfgWeeklyHours" onchange="handleWeeklyHoursChange()" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono font-semibold">
+                                <option value="40">40 horas semanais</option>
+                                <option value="42">42 horas semanais</option>
+                                <option value="44">44 horas semanais</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cfgLunchDuration" class="block text-xs font-semibold theme-text-secondary mb-1.5">Tempo de Almoço</label>
+                            <select id="cfgLunchDuration" onchange="handleLunchDurationChange(this.value)" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono font-semibold">
+                                <option value="60">1h (01:00)</option>
+                                <option value="75">1h15 (01:15)</option>
+                                <option value="90">1h30 (01:30)</option>
+                                <option value="120">2h (02:00)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cfgCalcModel" class="block text-xs font-semibold theme-text-secondary mb-1.5">Modelo Cálculo</label>
+                            <select id="cfgCalcModel" onchange="updateWorkConfig()" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium">
+                                <option value="semanal">Semanal (Seg-Dom)</option>
+                                <option value="mensal">Mensal (Fechamento)</option>
+                                <option value="diario">Diário Direto</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="cfgOvertimeRate" class="block text-xs font-semibold theme-text-secondary mb-1.5">Adicional Hora Extra (%)</label>
+                            <select id="cfgOvertimeRate" onchange="updateWorkConfig()" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-medium">
+                                <option value="50">50% (Padrão CLT)</option>
+                                <option value="60">60%</option>
+                                <option value="70">70%</option>
+                                <option value="100">100% (Dom / Feriado)</option>
+                                <option value="0">0% (Banco 1:1)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Horário de Entrada Padrão e Possível Horário de Saída -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        <div>
+                            <label for="cfgDefaultEntryTime" class="block text-xs font-semibold theme-text-secondary mb-1.5">Horário de Entrada Padrão</label>
+                            <input type="time" id="cfgDefaultEntryTime" onchange="handleDefaultEntryTimeChange(this.value)" class="theme-input w-full px-3.5 py-2.5 rounded-xl border text-sm font-mono font-semibold">
+                        </div>
+
+                        <div class="p-3.5 rounded-xl border theme-border theme-subtle flex items-center justify-between gap-3">
+                            <div>
+                                <span class="block text-xs font-semibold theme-text-secondary">Possível Horário de Saída</span>
+                                <span id="cfgEstimatedExitFormula" class="text-[11px] theme-text-muted">Entrada 08:00 + 08h 00m + 1h almoço</span>
+                            </div>
+                            <div id="cfgEstimatedExitTime" class="font-mono text-2xl font-bold tabular-nums" style="color: var(--accent-text)">
+                                17:00
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ETAPA 2: Dias de Folga -->
+                <div class="space-y-3 pt-4 border-t theme-border">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full theme-accent-btn text-xs font-bold flex items-center justify-center">2</span>
+                            <h3 class="text-sm font-semibold theme-text-primary">Dias de Folga</h3>
+                        </div>
+                        <span class="text-[11px] theme-text-muted">Ao marcar ou desmarcar folgas, as horas dos dias úteis são recalculadas automaticamente</span>
+                    </div>
+
+                    <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="daysOffGrid">
+                        <button type="button" data-day="0" onclick="toggleDayOff(0)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">DOM</span>
+                            <span data-day-check="0" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="1" onclick="toggleDayOff(1)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">SEG</span>
+                            <span data-day-check="1" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="2" onclick="toggleDayOff(2)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">TER</span>
+                            <span data-day-check="2" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="3" onclick="toggleDayOff(3)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">QUA</span>
+                            <span data-day-check="3" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="4" onclick="toggleDayOff(4)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">QUI</span>
+                            <span data-day-check="4" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="5" onclick="toggleDayOff(5)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">SEX</span>
+                            <span data-day-check="5" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                        <button type="button" data-day="6" onclick="toggleDayOff(6)" class="day-off-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-xl border theme-border theme-subtle transition-all">
+                            <span class="text-xs font-bold theme-text-primary">SÁB</span>
+                            <span data-day-check="6" class="text-[11px] font-mono mt-0.5">☐</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ETAPA 3: Distribuição Automática por Dia da Semana -->
+                <div class="space-y-3 pt-4 border-t theme-border">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full theme-accent-btn text-xs font-bold flex items-center justify-center">3</span>
+                            <div>
+                                <h3 class="text-sm font-semibold theme-text-primary">Carga Diária Calculada Automaticamente</h3>
+                                <p class="text-[11px] theme-text-muted">Divisão automática da carga semanal entre os dias úteis configurados.</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-500">
+                            ● Cálculo Automático Ativo
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3" id="dailyHoursInputsGrid">
+                        <!-- Preenchido via JS para os 7 dias da semana -->
+                    </div>
+
+                    <div id="weeklyBalanceHint" class="text-xs font-medium text-emerald-500 pt-1">
+                        Soma da semana: 40h 00m • Meta semanal: 40h 00m (Distribuição automática)
+                    </div>
+                </div>
+
+                <!-- Confirmar antes de registrar ponto -->
+                <div class="pt-4 border-t theme-border">
+                    <label class="inline-flex items-center justify-between w-full cursor-pointer py-1">
+                        <span class="text-sm font-medium theme-text-primary">Confirmar antes de registrar ponto</span>
+                        <input type="checkbox" id="cfgConfirmPunch" onchange="updateWorkConfig()" class="w-5 h-5 rounded accent-indigo-600 cursor-pointer">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Seletor de Temas Visuais -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs space-y-4">
+                <div>
+                    <h2 class="text-base font-semibold theme-text-primary">Aparência e Temas</h2>
+                    <p class="text-xs theme-text-muted">Escolha o tema visual do aplicativo. A preferência fica salva automaticamente no navegador.</p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="themeButtonsGrid">
+                    <button type="button" data-theme-choice="claro" onclick="applyTheme('claro')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-white border border-zinc-300 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Claro</span>
+                        <span class="text-[11px] theme-text-muted">Clean luminoso</span>
+                    </button>
+
+                    <button type="button" data-theme-choice="escuro" onclick="applyTheme('escuro')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-slate-900 border border-slate-600 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Escuro</span>
+                        <span class="text-[11px] theme-text-muted">Conforto noturno</span>
+                    </button>
+
+                    <button type="button" data-theme-choice="elegance" onclick="applyTheme('elegance')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-indigo-600 border border-indigo-400 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Elegance</span>
+                        <span class="text-[11px] theme-text-muted">Padrão índigo</span>
+                    </button>
+
+                    <button type="button" data-theme-choice="arctic" onclick="applyTheme('arctic')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-sky-400 border border-sky-200 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Arctic</span>
+                        <span class="text-[11px] theme-text-muted">Gelo azulado</span>
+                    </button>
+
+                    <button type="button" data-theme-choice="cyber" onclick="applyTheme('cyber')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-fuchsia-500 border border-violet-400 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Cyber Neon</span>
+                        <span class="text-[11px] theme-text-muted">Neon violeta</span>
+                    </button>
+
+                    <button type="button" data-theme-choice="aqua" onclick="applyTheme('aqua')" class="theme-option-btn flex flex-col items-start p-3.5 rounded-xl border theme-border theme-subtle text-left transition-all">
+                        <span class="w-5 h-5 rounded-full bg-cyan-500 border border-cyan-300 mb-2"></span>
+                        <span class="text-xs font-bold theme-text-primary">Aqua Ocean</span>
+                        <span class="text-[11px] theme-text-muted">Oceano profundo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Central de Exportação -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-semibold theme-text-primary">Central de Exportação</h3>
+                        <p class="text-xs theme-text-muted mt-0.5">Exporte os dados do período filtrado para planilhas Excel (UTF-8 BOM), impressão/PDF ou copie o resumo.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="exportReportCSV()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs transition-all active:scale-[0.98]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                            </svg>
+                            Exportar CSV (Excel)
+                        </button>
+
+                        <button type="button" onclick="printDetailedMirror()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold theme-accent-btn shadow-xs transition-all active:scale-[0.98]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            Imprimir / Salvar PDF
+                        </button>
+
+                        <button type="button" onclick="copySummaryToClipboard()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border theme-border theme-subtle theme-text-primary transition-all active:scale-[0.98]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+                            </svg>
+                            Copiar Resumo
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resetar Todos os Dados com Senha 6767 -->
+            <div class="glass-card rounded-2xl p-6 shadow-xs border-rose-500/40">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-semibold text-rose-500">Resetar Todos os Dados</h3>
+                        <p class="text-xs theme-text-muted mt-0.5">Apaga permanentemente todos os registros de ponto salvos neste dispositivo. Requer senha de confirmação.</p>
+                    </div>
+                    <button type="button" onclick="openResetPasswordModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white shadow-xs transition-all active:scale-[0.98] whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                        </svg>
+                        Resetar Todos os Dados
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Edição / Lançamento Manual (com Tipo de Dia: Normal, Folga, Feriado Folga, Feriado Trabalhado) -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="glass-card rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 border-b theme-border flex items-center justify-between">
+                <h3 id="modalTitle" class="text-base font-bold theme-text-primary">Editar Registro de Ponto</h3>
+                <button type="button" onclick="closeEditModal()" class="theme-text-muted hover:theme-text-primary p-1 rounded-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form id="editForm" onsubmit="saveManualRecord(event)" class="p-6 space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="editDate" class="block text-xs font-semibold theme-text-secondary mb-1">Data (Fuso Local)</label>
+                        <input type="date" id="editDate" required onchange="onEditDateChanged()" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    </div>
+                    <div>
+                        <label for="editDayType" class="block text-xs font-semibold theme-text-secondary mb-1">Tipo de Dia</label>
+                        <select id="editDayType" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-medium">
+                            <option value="normal">Dia Normal</option>
+                            <option value="folga">Folga</option>
+                            <option value="feriado_folga">Feriado (Folga)</option>
+                            <option value="feriado_trabalhado">Feriado Trabalhado</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="editEntrada" class="block text-xs font-medium theme-text-secondary mb-1">1. Entrada</label>
+                        <input type="time" id="editEntrada" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    </div>
+                    <div>
+                        <label for="editSaidaAlmoco" class="block text-xs font-medium theme-text-secondary mb-1">2. Saída Almoço</label>
+                        <input type="time" id="editSaidaAlmoco" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    </div>
+                    <div>
+                        <label for="editVoltaAlmoco" class="block text-xs font-medium theme-text-secondary mb-1">3. Volta Almoço</label>
+                        <input type="time" id="editVoltaAlmoco" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    </div>
+                    <div>
+                        <label for="editSaida" class="block text-xs font-medium theme-text-secondary mb-1">4. Saída</label>
+                        <input type="time" id="editSaida" class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="editObs" class="block text-xs font-medium theme-text-secondary mb-1">Observação / Justificativa</label>
+                    <input type="text" id="editObs" placeholder="Ex: Feriado municipal, folga compensada..." class="theme-input w-full px-3 py-2 rounded-xl border text-sm">
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-2">
+                    <button type="button" onclick="closeEditModal()" class="px-4 py-2 rounded-xl text-sm font-medium border theme-border theme-text-secondary">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold theme-accent-btn shadow-xs">
+                        Salvar Registro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Marcação de Ponto -->
+    <div id="confirmPunchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="glass-card rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-base font-bold theme-text-primary">Confirmar Marcação</h3>
+            <p id="confirmPunchText" class="text-sm theme-text-secondary">Deseja registrar este ponto agora?</p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeConfirmPunchModal()" class="px-4 py-2 rounded-xl text-sm font-medium border theme-border theme-text-secondary">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmPunchBtn" class="px-4 py-2 rounded-xl text-sm font-semibold theme-accent-btn">
+                    Confirmar Ponto
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão Individual -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="glass-card rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-base font-bold theme-text-primary">Excluir Registro?</h3>
+            <p id="deleteModalText" class="text-sm theme-text-secondary">Tem certeza que deseja remover este registro de ponto?</p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 rounded-xl text-sm font-medium border theme-border theme-text-secondary">Cancelar</button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Reset Total com Senha 6767 -->
+    <div id="resetPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="glass-card rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <div>
+                <h3 class="text-base font-bold text-rose-500">Confirmar Reset Total</h3>
+                <p class="text-xs theme-text-secondary mt-1">Digite a senha de segurança para apagar todos os registros de ponto.</p>
+            </div>
+
+            <form id="resetPasswordForm" onsubmit="confirmResetAllData(event)" class="space-y-4">
+                <div>
+                    <label for="resetPasswordInput" class="block text-xs font-medium theme-text-secondary mb-1">Senha de confirmação</label>
+                    <input type="password" id="resetPasswordInput" inputmode="numeric" autocomplete="off" placeholder="Digite a senha" required class="theme-input w-full px-3 py-2 rounded-xl border text-sm font-mono">
+                    <p id="resetPasswordError" class="hidden text-xs text-rose-500 font-medium mt-1">Senha incorreta. Tente novamente.</p>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeResetPasswordModal()" class="px-4 py-2 rounded-xl text-sm font-medium border theme-border theme-text-secondary">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">
+                        Apagar Tudo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * CONSTANTES E CONFIGURAÇÕES GLOBAIS
+         */
+        const STORAGE_KEY = 'ponto_elegante_registros_v3';
+        const CONFIG_STORAGE_KEY = 'ponto_elegante_config_v2';
+        const THEME_STORAGE_KEY = 'ponto_elegante_theme_v1';
+        const RESET_PASSWORD = String(6767);
+
+        const LUNCH_LABELS = {
+            60: '1h',
+            75: '1h15',
+            90: '1h30',
+            120: '2h'
+        };
+
+        const WEEKDAY_META = [
+            { index: 0, short: 'DOM', name: 'Domingo' },
+            { index: 1, short: 'SEG', name: 'Segunda' },
+            { index: 2, short: 'TER', name: 'Terça' },
+            { index: 3, short: 'QUA', name: 'Quarta' },
+            { index: 4, short: 'QUI', name: 'Quinta' },
+            { index: 5, short: 'SEX', name: 'Sexta' },
+            { index: 6, short: 'SÁB', name: 'Sábado' }
+        ];
+
+        // Padrão: 40h semanais, almoço 1h (60 min), entrada padrão 08:00, folga Dom(0) e Sáb(6), calculado automaticamente
+        const DEFAULT_CONFIG = {
+            weeklyHours: 40,            // 40 | 42 | 44
+            lunchDuration: 60,          // 60 (1h) | 75 (1h15) | 90 (1h30) | 120 (2h)
+            defaultEntryTime: '08:00',  // HH:MM
+            calcModel: 'semanal',       // 'semanal' | 'mensal' | 'diario'
+            overtimeRate: 50,           // 50, 60, 70, 100, 0
+            confirmPunch: false,
+            daysOff: [0, 6],            // 0 = Dom, 6 = Sáb
+            dailyMinutes: {
+                0: 0,
+                1: 480,
+                2: 480,
+                3: 480,
+                4: 480,
+                5: 480,
+                6: 0
+            }
+        };
+
+        let workConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        let pendingDeleteDate = null;
+        let pendingPunchField = null;
+        let currentTab = 'hoje';
+
+        const DAY_TYPE_LABELS = {
+            normal: 'Dia Normal',
+            folga: 'Folga',
+            feriado_folga: 'Feriado (Folga)',
+            feriado_trabalhado: 'Feriado Trabalhado'
+        };
+
+        const CALC_MODEL_LABELS = {
+            semanal: 'Semanal (Seg-Dom)',
+            mensal: 'Mensal (Fechamento)',
+            diario: 'Diário Direto'
+        };
+
+        /**
+         * ============================================================================
+         * 1. FUNÇÕES SEGURAS DE DATA E FUSO HORÁRIO LOCAL (SEM DESLOCAMENTO UTC)
+         * ============================================================================
+         */
+
+        function getLocalDateStr(dateObj = new Date()) {
+            const year = dateObj.getFullYear();
+            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const day = String(dateObj.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function getTodayLocalStr() {
+            return getLocalDateStr(new Date());
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr || !dateStr.includes('-')) return new Date();
+            const [y, m, d] = dateStr.split('-').map(Number);
+            return new Date(y, m - 1, d, 12, 0, 0);
+        }
+
+        function formatDateBR(dateStr) {
+            if (!dateStr || !dateStr.includes('-')) return '--/--/----';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function getWeekdayIndex(dateStr) {
+            return parseLocalDate(dateStr).getDay();
+        }
+
+        function getWeekdayBR(dateStr) {
+            return WEEKDAY_META[getWeekdayIndex(dateStr)].short;
+        }
+
+        function isConfiguredDayOff(dateStr) {
+            return workConfig.daysOff.includes(getWeekdayIndex(dateStr));
+        }
+
+        function getCurrentLocalTimeHHMM() {
+            const now = new Date();
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        /**
+         * ============================================================================
+         * 2. CONFIGURAÇÃO DE JORNADA (CÁLCULO AUTOMÁTICO POR CARGA SEMANAL E FOLGAS)
+         * ============================================================================
+         */
+
+        function computeAutoDailyMinutes(weeklyHours, daysOffList) {
+            const totalWeeklyMinutes = (Number(weeklyHours) || 40) * 60;
+            const workingDays = [0, 1, 2, 3, 4, 5, 6].filter(d => !daysOffList.includes(d));
+            const result = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
+
+            if (workingDays.length === 0) {
+                return result;
+            }
+
+            const basePerDay = Math.floor(totalWeeklyMinutes / workingDays.length);
+            let remainder = totalWeeklyMinutes - (basePerDay * workingDays.length);
+
+            workingDays.forEach(dayIdx => {
+                const extra = remainder > 0 ? 1 : 0;
+                if (remainder > 0) remainder--;
+                result[dayIdx] = basePerDay + extra;
+            });
+
+            return result;
+        }
+
+        function loadWorkConfig() {
+            try {
+                const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+                if (!raw) {
+                    workConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                    workConfig.dailyMinutes = computeAutoDailyMinutes(workConfig.weeklyHours, workConfig.daysOff);
+                    return;
+                }
+                const parsed = JSON.parse(raw);
+                const weeklyHours = [40, 42, 44].includes(Number(parsed.weeklyHours)) ? Number(parsed.weeklyHours) : 40;
+                const lunchDuration = [60, 75, 90, 120].includes(Number(parsed.lunchDuration)) ? Number(parsed.lunchDuration) : 60;
+                const defaultEntryTime = (typeof parsed.defaultEntryTime === 'string' && timeToMinutes(parsed.defaultEntryTime) !== null)
+                    ? parsed.defaultEntryTime
+                    : '08:00';
+                const daysOff = Array.isArray(parsed.daysOff)
+                    ? [...new Set(parsed.daysOff.map(Number).filter(d => d >= 0 && d <= 6))].sort((a, b) => a - b)
+                    : [0, 6];
+
+                workConfig = {
+                    weeklyHours,
+                    lunchDuration,
+                    defaultEntryTime,
+                    calcModel: ['semanal', 'mensal', 'diario'].includes(parsed.calcModel) ? parsed.calcModel : 'semanal',
+                    overtimeRate: [0, 50, 60, 70, 100].includes(Number(parsed.overtimeRate)) ? Number(parsed.overtimeRate) : 50,
+                    confirmPunch: Boolean(parsed.confirmPunch),
+                    daysOff,
+                    dailyMinutes: computeAutoDailyMinutes(weeklyHours, daysOff)
+                };
+            } catch (e) {
+                workConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+                workConfig.dailyMinutes = computeAutoDailyMinutes(workConfig.weeklyHours, workConfig.daysOff);
+            }
+        }
+
+        function saveWorkConfig() {
+            workConfig.dailyMinutes = computeAutoDailyMinutes(workConfig.weeklyHours, workConfig.daysOff);
+            localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(workConfig));
+        }
+
+        function getConfiguredMinutesForWeekday(dayIndex) {
+            if (workConfig.daysOff.includes(dayIndex)) return 0;
+            return Number(workConfig.dailyMinutes[dayIndex]) || 0;
+        }
+
+        function getTodayConfiguredMinutes() {
+            return getConfiguredMinutesForWeekday(getWeekdayIndex(getTodayLocalStr()));
+        }
+
+        function getReferenceDailyWorkMinutes() {
+            const todayMins = getTodayConfiguredMinutes();
+            if (todayMins > 0) return todayMins;
+            for (let d = 1; d <= 6; d++) {
+                const m = getConfiguredMinutesForWeekday(d);
+                if (m > 0) return m;
+            }
+            return getConfiguredMinutesForWeekday(0) || 480;
+        }
+
+        function getLunchLabel() {
+            return LUNCH_LABELS[workConfig.lunchDuration] || '1h';
+        }
+
+        function updateEstimatedExitPreview() {
+            const entryStr = workConfig.defaultEntryTime || '08:00';
+            const entryMins = timeToMinutes(entryStr);
+            const workMins = getReferenceDailyWorkMinutes();
+            const lunchMins = Number(workConfig.lunchDuration) || 60;
+
+            const exitEl = document.getElementById('cfgEstimatedExitTime');
+            const formulaEl = document.getElementById('cfgEstimatedExitFormula');
+
+            if (!exitEl || !formulaEl) return;
+
+            if (entryMins === null) {
+                exitEl.textContent = '--:--';
+                formulaEl.textContent = 'Informe um horário de entrada válido';
+                return;
+            }
+
+            const totalSpanMins = entryMins + workMins + lunchMins;
+            const exitFormatted = minutesToColonHHMM(totalSpanMins);
+            const nextDayTag = totalSpanMins >= 24 * 60 ? ' (+1d)' : '';
+
+            exitEl.textContent = `${exitFormatted}${nextDayTag}`;
+            formulaEl.textContent = `Entrada ${entryStr} + ${minutesToHHMM(workMins)} + ${getLunchLabel()} almoço`;
+        }
+
+        function renderDailyHoursInputs() {
+            const grid = document.getElementById('dailyHoursInputsGrid');
+            if (!grid) return;
+
+            grid.innerHTML = WEEKDAY_META.map(day => {
+                const isOff = workConfig.daysOff.includes(day.index);
+                const mins = isOff ? 0 : getConfiguredMinutesForWeekday(day.index);
+                return `
+                    <div class="p-3 rounded-xl border theme-border theme-subtle flex flex-col justify-between gap-1.5 ${isOff ? 'opacity-70' : ''}">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold theme-text-primary">${day.short}</span>
+                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded ${isOff ? 'bg-indigo-500/15 text-indigo-400' : 'theme-accent-soft'}">
+                                ${isOff ? 'Folga' : 'Útil'}
+                            </span>
+                        </div>
+                        <div class="font-mono text-sm font-bold ${isOff ? 'theme-text-muted' : 'theme-text-primary'}">
+                            ${minutesToHHMM(mins)}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            updateWeeklyDistributionSummary();
+        }
+
+        function updateWeeklyDistributionSummary() {
+            const targetWeeklyMins = (Number(workConfig.weeklyHours) || 40) * 60;
+            let sumWeeklyMins = 0;
+            let workingDaysCount = 0;
+            for (let d = 0; d <= 6; d++) {
+                const mins = getConfiguredMinutesForWeekday(d);
+                sumWeeklyMins += mins;
+                if (!workConfig.daysOff.includes(d)) workingDaysCount++;
+            }
+
+            const badge = document.getElementById('weeklyDistributionBadge');
+            const hint = document.getElementById('weeklyBalanceHint');
+
+            if (badge) {
+                badge.textContent = `Distribuído: ${minutesToHHMM(sumWeeklyMins)} / ${minutesToHHMM(targetWeeklyMins)}`;
+            }
+            if (hint) {
+                hint.textContent = workingDaysCount > 0
+                    ? `Soma da semana: ${minutesToHHMM(sumWeeklyMins)} • Distribuído automaticamente em ${workingDaysCount} dia(s) útil(eis)`
+                    : 'Todos os dias estão marcados como folga (00h 00m semanais)';
+            }
+        }
+
+        function syncConfigUI() {
+            workConfig.dailyMinutes = computeAutoDailyMinutes(workConfig.weeklyHours, workConfig.daysOff);
+
+            document.getElementById('cfgWeeklyHours').value = String(workConfig.weeklyHours);
+            document.getElementById('cfgLunchDuration').value = String(workConfig.lunchDuration);
+            document.getElementById('cfgDefaultEntryTime').value = workConfig.defaultEntryTime || '08:00';
+            document.getElementById('todayLunchDurationSelect').value = String(workConfig.lunchDuration);
+            document.getElementById('cfgCalcModel').value = workConfig.calcModel;
+            document.getElementById('cfgOvertimeRate').value = String(workConfig.overtimeRate);
+            document.getElementById('cfgConfirmPunch').checked = workConfig.confirmPunch;
+
+            for (let d = 0; d <= 6; d++) {
+                const btn = document.querySelector(`.day-off-btn[data-day="${d}"]`);
+                const check = document.querySelector(`[data-day-check="${d}"]`);
+                const active = workConfig.daysOff.includes(d);
+                if (btn && check) {
+                    check.textContent = active ? '☑' : '☐';
+                    btn.style.borderColor = active ? 'var(--accent)' : 'var(--border-color)';
+                    btn.style.backgroundColor = active ? 'var(--accent-soft)' : 'var(--bg-subtle)';
+                }
+            }
+
+            renderDailyHoursInputs();
+            updateEstimatedExitPreview();
+
+            const todayGoalMins = getTodayConfiguredMinutes();
+            const todayGoalFormatted = minutesToHHMM(todayGoalMins);
+
+            document.getElementById('headerGoalSubtitle').textContent =
+                `Semana ${workConfig.weeklyHours}h • Hoje: ${todayGoalFormatted} • Almoço ${getLunchLabel()}`;
+            document.getElementById('goalLabelInline').textContent = todayGoalFormatted;
+            document.getElementById('kpiTodaySub').textContent = `Meta hoje (${getWeekdayBR(getTodayLocalStr())}): ${todayGoalFormatted}`;
+            document.getElementById('kpiTotalBalanceSub').textContent =
+                `Modelo: ${CALC_MODEL_LABELS[workConfig.calcModel]} • Semana ${workConfig.weeklyHours}h`;
+            document.getElementById('repExpectedSub').textContent =
+                `Semana ${workConfig.weeklyHours}h • ${CALC_MODEL_LABELS[workConfig.calcModel]}`;
+        }
+
+        function handleWeeklyHoursChange() {
+            workConfig.weeklyHours = Number(document.getElementById('cfgWeeklyHours').value) || 40;
+            saveWorkConfig();
+            syncConfigUI();
+            refreshAllViews();
+            showToast(`Jornada semanal de ${workConfig.weeklyHours}h calculada automaticamente.`, 'success');
+        }
+
+        function handleLunchDurationChange(val) {
+            const parsed = Number(val);
+            workConfig.lunchDuration = [60, 75, 90, 120].includes(parsed) ? parsed : 60;
+            saveWorkConfig();
+            syncConfigUI();
+            refreshAllViews();
+            showToast(`Tempo de almoço definido para ${getLunchLabel()}.`, 'success');
+        }
+
+        function handleDefaultEntryTimeChange(val) {
+            if (!val || timeToMinutes(val) === null) return;
+            workConfig.defaultEntryTime = val;
+            saveWorkConfig();
+            syncConfigUI();
+            refreshAllViews();
+            showToast(`Horário de entrada padrão definido para ${val}.`, 'success');
+        }
+
+        function updateWorkConfig() {
+            workConfig.weeklyHours = Number(document.getElementById('cfgWeeklyHours').value) || 40;
+            workConfig.lunchDuration = Number(document.getElementById('cfgLunchDuration').value) || 60;
+            const entryInput = document.getElementById('cfgDefaultEntryTime').value;
+            if (entryInput && timeToMinutes(entryInput) !== null) {
+                workConfig.defaultEntryTime = entryInput;
+            }
+            workConfig.calcModel = document.getElementById('cfgCalcModel').value;
+            workConfig.overtimeRate = Number(document.getElementById('cfgOvertimeRate').value);
+            workConfig.confirmPunch = document.getElementById('cfgConfirmPunch').checked;
+
+            saveWorkConfig();
+            syncConfigUI();
+            refreshAllViews();
+            showToast('Configurações salvas.', 'success');
+        }
+
+        function toggleDayOff(dayIndex) {
+            const exists = workConfig.daysOff.includes(dayIndex);
+            if (exists) {
+                workConfig.daysOff = workConfig.daysOff.filter(d => d !== dayIndex);
+            } else {
+                workConfig.daysOff.push(dayIndex);
+                workConfig.daysOff.sort((a, b) => a - b);
+            }
+            saveWorkConfig();
+            syncConfigUI();
+            refreshAllViews();
+            showToast('Jornada diária recalculada automaticamente.', 'success');
+        }
+
+        /**
+         * Determina o tipo efetivo de dia:
+         * 'normal' | 'folga' | 'feriado_folga' | 'feriado_trabalhado'
+         */
+        function resolveDayType(record) {
+            if (record && record.dayType && DAY_TYPE_LABELS[record.dayType]) {
+                return record.dayType;
+            }
+            const dateStr = record ? record.date : getTodayLocalStr();
+            return isConfiguredDayOff(dateStr) ? 'folga' : 'normal';
+        }
+
+        /**
+         * Meta esperada para o dia conforme tipo, dias de folga e cálculo automático da semana:
+         * - 'folga' e 'feriado_folga' => 0 min
+         * - 'feriado_trabalhado' => 0 min de meta obrigatória
+         * - 'normal' => meta 0 min se for dia de folga configurado, senão carga diária calculada para aquele dia da semana
+         */
+        function getExpectedMinutesForRecord(record) {
+            const dayType = resolveDayType(record);
+            if (dayType === 'folga' || dayType === 'feriado_folga' || dayType === 'feriado_trabalhado') {
+                return 0;
+            }
+            const dateStr = record ? record.date : getTodayLocalStr();
+            if (isConfiguredDayOff(dateStr)) {
+                return 0;
+            }
+            return getConfiguredMinutesForWeekday(getWeekdayIndex(dateStr));
+        }
+
+        /**
+         * ============================================================================
+         * 3. CÁLCULOS DE TEMPO
+         * ============================================================================
+         */
+
+        function timeToMinutes(hhmm) {
+            if (!hhmm || typeof hhmm !== 'string' || !hhmm.includes(':')) return null;
+            const [h, m] = hhmm.split(':').map(Number);
+            if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+            return h * 60 + m;
+        }
+
+        function minutesToHHMM(totalMinutes, showSign = false) {
+            const rounded = Math.round(Number(totalMinutes) || 0);
+            const sign = rounded < 0 ? '-' : (showSign ? '+' : '');
+            const abs = Math.abs(rounded);
+            const h = String(Math.floor(abs / 60)).padStart(2, '0');
+            const m = String(abs % 60).padStart(2, '0');
+            return `${sign}${h}h ${m}m`;
+        }
+
+        function minutesToColonHHMM(totalMinutes) {
+            const rounded = Math.round(Number(totalMinutes) || 0);
+            const abs = ((rounded % (24 * 60)) + (24 * 60)) % (24 * 60);
+            const h = String(Math.floor(abs / 60)).padStart(2, '0');
+            const m = String(abs % 60).padStart(2, '0');
+            return `${h}:${m}`;
+        }
+
+        function calculateRecordMetrics(record, isLiveToday = false) {
+            const mEntrada = timeToMinutes(record.entrada);
+            const mSaidaAlmoco = timeToMinutes(record.saidaAlmoco);
+            const mVoltaAlmoco = timeToMinutes(record.voltaAlmoco);
+            const mSaida = timeToMinutes(record.saida);
+            const nowMins = timeToMinutes(getCurrentLocalTimeHHMM());
+
+            let workedMinutes = 0;
+            let lunchMinutes = 0;
+
+            if (mEntrada !== null) {
+                if (mSaidaAlmoco !== null && mSaidaAlmoco >= mEntrada) {
+                    workedMinutes += (mSaidaAlmoco - mEntrada);
+                } else if (mSaidaAlmoco === null && mSaida !== null && mSaida >= mEntrada) {
+                    workedMinutes += (mSaida - mEntrada);
+                } else if (isLiveToday && mSaidaAlmoco === null && mSaida === null && nowMins !== null && nowMins >= mEntrada) {
+                    workedMinutes += (nowMins - mEntrada);
+                }
+            }
+
+            if (mSaidaAlmoco !== null && mVoltaAlmoco !== null && mVoltaAlmoco >= mSaidaAlmoco) {
+                lunchMinutes = mVoltaAlmoco - mSaidaAlmoco;
+            } else if (isLiveToday && mSaidaAlmoco !== null && mVoltaAlmoco === null && mSaida === null && nowMins !== null && nowMins >= mSaidaAlmoco) {
+                lunchMinutes = nowMins - mSaidaAlmoco;
+            }
+
+            if (mVoltaAlmoco !== null) {
+                if (mSaida !== null && mSaida >= mVoltaAlmoco) {
+                    workedMinutes += (mSaida - mVoltaAlmoco);
+                } else if (isLiveToday && mSaida === null && nowMins !== null && nowMins >= mVoltaAlmoco) {
+                    workedMinutes += (nowMins - mVoltaAlmoco);
+                }
+            }
+
+            const dayType = resolveDayType(record);
+            const expectedMinutes = getExpectedMinutesForRecord(record);
+            const rawBalanceMinutes = workedMinutes - expectedMinutes;
+
+            let weightedBalanceMinutes = rawBalanceMinutes;
+            if (rawBalanceMinutes > 0 && workConfig.overtimeRate > 0) {
+                weightedBalanceMinutes = Math.round(rawBalanceMinutes * (1 + workConfig.overtimeRate / 100));
+            }
+
+            return {
+                dayType,
+                workedMinutes,
+                lunchMinutes,
+                expectedMinutes,
+                rawBalanceMinutes,
+                balanceMinutes: weightedBalanceMinutes
+            };
+        }
+
+        /**
+         * ============================================================================
+         * 4. PERSISTÊNCIA (LOCALSTORAGE) E RESET COM SENHA 6767
+         * ============================================================================
+         */
+
+        function loadRecords() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.filter(r => r && typeof r.date === 'string') : [];
+            } catch (e) {
+                console.error('Erro ao ler registros:', e);
+                return [];
+            }
+        }
+
+        function saveRecords(records) {
+            records.sort((a, b) => b.date.localeCompare(a.date));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        }
+
+        function getRecordByDate(dateStr) {
+            const records = loadRecords();
+            return records.find(r => r.date === dateStr) || null;
+        }
+
+        function upsertRecord(recordData) {
+            const records = loadRecords();
+            const index = records.findIndex(r => r.date === recordData.date);
+            if (index >= 0) {
+                records[index] = { ...records[index], ...recordData };
+            } else {
+                records.push(recordData);
+            }
+            saveRecords(records);
+            refreshAllViews();
+        }
+
+        function deleteRecordByDate(dateStr) {
+            const records = loadRecords().filter(r => r.date !== dateStr);
+            saveRecords(records);
+            refreshAllViews();
+        }
+
+        function openResetPasswordModal() {
+            document.getElementById('resetPasswordInput').value = '';
+            document.getElementById('resetPasswordError').classList.add('hidden');
+            const modal = document.getElementById('resetPasswordModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('resetPasswordInput').focus(), 50);
+        }
+
+        function closeResetPasswordModal() {
+            const modal = document.getElementById('resetPasswordModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetAllData(event) {
+            event.preventDefault();
+            const typedPass = document.getElementById('resetPasswordInput').value.trim();
+            const errEl = document.getElementById('resetPasswordError');
+
+            if (typedPass !== RESET_PASSWORD) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            localStorage.removeItem(STORAGE_KEY);
+            closeResetPasswordModal();
+            refreshAllViews();
+            showToast('Todos os dados de ponto foram resetados com sucesso.', 'success');
+        }
+
+        function seedSampleData(silent = false) {
+            const records = loadRecords();
+            const today = new Date();
+            let added = 0;
+
+            const templates = [];
+
+            if (!Array.isArray(templates) || templates.length === 0) {
+                if (!silent) {
+                    showToast('Nenhum template configurado em "templates".', 'error');
+                }
+                return;
+            }
+
+            let tplIdx = 0;
+            for (let i = 1; i <= 14; i++) {
+                const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+                const dateStr = getLocalDateStr(d);
+                if (!records.some(r => r.date === dateStr)) {
+                    const tpl = templates[tplIdx % templates.length];
+                    const defaultType = isConfiguredDayOff(dateStr) ? 'folga' : tpl.dayType;
+                    const isNonWork = defaultType === 'folga' || defaultType === 'feriado_folga';
+                    records.push({
+                        date: dateStr,
+                        dayType: defaultType,
+                        entrada: isNonWork ? '' : tpl.entrada,
+                        saidaAlmoco: isNonWork ? '' : tpl.saidaAlmoco,
+                        voltaAlmoco: isNonWork ? '' : tpl.voltaAlmoco,
+                        saida: isNonWork ? '' : tpl.saida,
+                        obs: tpl.obs
+                    });
+                    tplIdx++;
+                    added++;
+                }
+            }
+
+            saveRecords(records);
+            refreshAllViews();
+            if (!silent) {
+                showToast(added > 0 ? `${added} registros de exemplo adicionados!` : 'Os dias recentes já possuem registros.', 'success');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 5. TEMAS VISUAIS
+         * ============================================================================
+         */
+
+        const THEME_NAMES = {
+            claro: 'Claro',
+            escuro: 'Escuro',
+            elegance: 'Elegance',
+            arctic: 'Arctic',
+            cyber: 'Cyber Neon',
+            aqua: 'Aqua Ocean'
+        };
+
+        function applyTheme(themeKey, notify = true) {
+            const validTheme = THEME_NAMES[themeKey] ? themeKey : 'elegance';
+            document.documentElement.setAttribute('data-theme', validTheme);
+            localStorage.setItem(THEME_STORAGE_KEY, validTheme);
+
+            document.querySelectorAll('.theme-option-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-theme-choice') === validTheme;
+                if (isSelected) {
+                    btn.style.borderColor = 'var(--accent)';
+                    btn.style.boxShadow = '0 0 0 2px var(--accent-soft)';
+                } else {
+                    btn.style.borderColor = 'var(--border-color)';
+                    btn.style.boxShadow = 'none';
+                }
+            });
+
+            updateTabStyles();
+            syncConfigUI();
+            if (notify) {
+                showToast(`Tema alterado para ${THEME_NAMES[validTheme]}.`, 'success');
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. AÇÕES DE MARCAÇÃO DE PONTO E INTERFACE DIÁRIA
+         * ============================================================================
+         */
+
+        function canPunchField(existing, field) {
+            const rec = existing || {};
+            const mEnt = timeToMinutes(rec.entrada);
+            const mSaiAlm = timeToMinutes(rec.saidaAlmoco);
+            const mVolAlm = timeToMinutes(rec.voltaAlmoco);
+            const nowM = timeToMinutes(getCurrentLocalTimeHHMM());
+
+            if (field === 'saidaAlmoco') {
+                if (mEnt === null) return { ok: false, msg: 'Registre a 1. Entrada antes da saída para almoço.' };
+                if (nowM !== null && nowM < mEnt) return { ok: false, msg: 'Horário atual anterior à entrada.' };
+            }
+            if (field === 'voltaAlmoco') {
+                if (mEnt === null) return { ok: false, msg: 'Registre a 1. Entrada antes da volta do almoço.' };
+                if (mSaiAlm !== null && nowM !== null && nowM < mSaiAlm) return { ok: false, msg: 'Horário atual anterior à saída do almoço.' };
+            }
+            if (field === 'saida') {
+                if (mEnt === null) return { ok: false, msg: 'Registre a 1. Entrada antes da saída.' };
+                const refMin = mVolAlm !== null ? mVolAlm : (mSaiAlm !== null ? mSaiAlm : mEnt);
+                if (nowM !== null && nowM < refMin) return { ok: false, msg: 'Horário atual anterior à última marcação.' };
+            }
+            return { ok: true };
+        }
+
+        function requestPunch(field) {
+            const todayStr = getTodayLocalStr();
+            const existing = getRecordByDate(todayStr);
+            const check = canPunchField(existing, field);
+            if (!check.ok) {
+                showToast(check.msg, 'error');
+                return;
+            }
+
+            if (workConfig.confirmPunch) {
+                pendingPunchField = field;
+                const labels = {
+                    entrada: '1. Entrada',
+                    saidaAlmoco: '2. Saída Almoço',
+                    voltaAlmoco: '3. Volta Almoço',
+                    saida: '4. Saída'
+                };
+                const nowTime = getCurrentLocalTimeHHMM();
+                document.getElementById('confirmPunchText').textContent =
+                    `Confirmar registro de "${labels[field]}" às ${nowTime} no dia ${formatDateBR(todayStr)}?`;
+
+                const modal = document.getElementById('confirmPunchModal');
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+
+                document.getElementById('confirmPunchBtn').onclick = () => {
+                    const f = pendingPunchField;
+                    closeConfirmPunchModal();
+                    if (f) executePunch(f);
+                };
+            } else {
+                executePunch(field);
+            }
+        }
+
+        function closeConfirmPunchModal() {
+            pendingPunchField = null;
+            const modal = document.getElementById('confirmPunchModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executePunch(field) {
+            const todayStr = getTodayLocalStr();
+            const currentTime = getCurrentLocalTimeHHMM();
+            const existing = getRecordByDate(todayStr) || {
+                date: todayStr,
+                dayType: isConfiguredDayOff(todayStr) ? 'folga' : 'normal',
+                entrada: '',
+                saidaAlmoco: '',
+                voltaAlmoco: '',
+                saida: '',
+                obs: ''
+            };
+
+            if (existing.dayType === 'feriado_folga') {
+                existing.dayType = 'feriado_trabalhado';
+            } else if (existing.dayType === 'folga') {
+                existing.dayType = 'normal';
+            }
+
+            existing[field] = currentTime;
+            upsertRecord(existing);
+
+            const labels = {
+                entrada: 'Entrada',
+                saidaAlmoco: 'Saída para Almoço',
+                voltaAlmoco: 'Volta do Almoço',
+                saida: 'Saída'
+            };
+
+            showToast(`${labels[field]} registrada às ${currentTime} (${formatDateBR(todayStr)})`, 'success');
+        }
+
+        function changeTodayDayType(newType) {
+            const todayStr = getTodayLocalStr();
+            const existing = getRecordByDate(todayStr) || {
+                date: todayStr,
+                dayType: 'normal',
+                entrada: '',
+                saidaAlmoco: '',
+                voltaAlmoco: '',
+                saida: '',
+                obs: ''
+            };
+            existing.dayType = newType;
+            upsertRecord(existing);
+            showToast(`Tipo do dia alterado para: ${DAY_TYPE_LABELS[newType]}.`, 'success');
+        }
+
+        function updateLiveClock() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+
+            document.getElementById('liveClock').textContent = `${hh}:${mm}:${ss}`;
+
+            const options = { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' };
+            document.getElementById('liveDateFull').textContent = now.toLocaleDateString('pt-BR', options);
+
+            if (ss === '00') {
+                renderTodayDashboard();
+            }
+        }
+
+        function renderTodayDashboard() {
+            const todayStr = getTodayLocalStr();
+            const todayRec = getRecordByDate(todayStr) || {
+                date: todayStr,
+                dayType: isConfiguredDayOff(todayStr) ? 'folga' : 'normal',
+                entrada: '',
+                saidaAlmoco: '',
+                voltaAlmoco: '',
+                saida: '',
+                obs: ''
+            };
+
+            const effectiveType = resolveDayType(todayRec);
+            document.getElementById('todayDayTypeBadge').textContent = DAY_TYPE_LABELS[effectiveType];
+            document.getElementById('todayDayTypeSelect').value = effectiveType;
+            document.getElementById('todayLunchDurationSelect').value = String(workConfig.lunchDuration);
+
+            const fields = [
+                { key: 'entrada', valId: 'valEntrada', statusId: 'statusEntrada' },
+                { key: 'saidaAlmoco', valId: 'valSaidaAlmoco', statusId: 'statusSaidaAlmoco' },
+                { key: 'voltaAlmoco', valId: 'valVoltaAlmoco', statusId: 'statusVoltaAlmoco' },
+                { key: 'saida', valId: 'valSaida', statusId: 'statusSaida' }
+            ];
+
+            let nextFound = false;
+            fields.forEach(f => {
+                const val = todayRec[f.key];
+                const valEl = document.getElementById(f.valId);
+                const statusEl = document.getElementById(f.statusId);
+
+                if (val) {
+                    valEl.textContent = val;
+                    statusEl.textContent = 'Registrado ✓';
+                    statusEl.className = 'text-[11px] text-emerald-500 font-semibold mt-1';
+                    statusEl.style.color = '';
+                } else {
+                    valEl.textContent = '--:--';
+                    if (!nextFound) {
+                        statusEl.textContent = 'Próximo ponto →';
+                        statusEl.className = 'text-[11px] font-semibold mt-1';
+                        statusEl.style.color = 'var(--accent-text)';
+                        nextFound = true;
+                    } else {
+                        statusEl.textContent = 'Aguardando';
+                        statusEl.className = 'text-[11px] theme-text-muted font-medium mt-1';
+                        statusEl.style.color = '';
+                    }
+                }
+            });
+
+            const quickObsInput = document.getElementById('quickTodayObs');
+            if (document.activeElement !== quickObsInput) {
+                quickObsInput.value = todayRec.obs || '';
+            }
+
+            const isLive = !todayRec.saida;
+            const metrics = calculateRecordMetrics(todayRec, isLive);
+            const configuredTodayMins = getTodayConfiguredMinutes();
+            const goalRef = metrics.expectedMinutes > 0 ? metrics.expectedMinutes : (configuredTodayMins > 0 ? configuredTodayMins : 480);
+            const pct = goalRef > 0 ? Math.min(100, Math.round((metrics.workedMinutes / goalRef) * 100)) : 0;
+
+            document.getElementById('goalLabelInline').textContent = minutesToHHMM(metrics.expectedMinutes);
+            document.getElementById('todayProgressText').textContent =
+                `${minutesToHHMM(metrics.workedMinutes)} / ${minutesToHHMM(metrics.expectedMinutes)} (${pct}%)`;
+            document.getElementById('todayProgressBar').style.width = `${pct}%`;
+
+            document.getElementById('kpiTodayWorked').textContent = minutesToHHMM(metrics.workedMinutes);
+            document.getElementById('kpiTodaySub').textContent =
+                `Meta hoje (${getWeekdayBR(todayStr)} • ${DAY_TYPE_LABELS[effectiveType]}): ${minutesToHHMM(metrics.expectedMinutes)}`;
+
+            const dayBalEl = document.getElementById('kpiTodayBalance');
+            dayBalEl.textContent = minutesToHHMM(metrics.balanceMinutes, true);
+            dayBalEl.className = `font-mono text-2xl font-bold mt-1 ${
+                metrics.balanceMinutes >= 0 ? 'text-emerald-500' : 'theme-text-secondary'
+            }`;
+
+            const remainingEl = document.getElementById('kpiTodayRemaining');
+            const exitSubEl = document.getElementById('kpiEstimatedExit');
+            const remainingMins = Math.max(0, metrics.expectedMinutes - metrics.workedMinutes);
+            const lunchMins = Number(workConfig.lunchDuration) || 60;
+            const lunchTag = getLunchLabel();
+            const defaultEntryMins = timeToMinutes(workConfig.defaultEntryTime || '08:00');
+
+            if (metrics.expectedMinutes === 0) {
+                remainingEl.textContent = metrics.workedMinutes > 0 ? minutesToHHMM(metrics.workedMinutes, true) : '00h 00m';
+                remainingEl.className = 'font-mono text-2xl font-bold text-emerald-500 mt-1';
+                exitSubEl.textContent = `${DAY_TYPE_LABELS[effectiveType]} (meta 0h)`;
+            } else if (todayRec.saida) {
+                remainingEl.textContent = 'Concluído';
+                remainingEl.className = 'font-mono text-2xl font-bold text-emerald-500 mt-1';
+                exitSubEl.textContent = `Saída final às ${todayRec.saida}`;
+            } else if (remainingMins === 0) {
+                remainingEl.textContent = 'Meta batida!';
+                remainingEl.className = 'font-mono text-2xl font-bold text-emerald-500 mt-1';
+                exitSubEl.textContent = `${minutesToHHMM(metrics.expectedMinutes)} já cumpridas hoje`;
+            } else {
+                remainingEl.textContent = minutesToHHMM(remainingMins);
+                remainingEl.className = 'font-mono text-2xl font-bold mt-1';
+                remainingEl.style.color = 'var(--accent-text)';
+
+                const mEntrada = timeToMinutes(todayRec.entrada);
+                const mSaidaAlmoco = timeToMinutes(todayRec.saidaAlmoco);
+                const mVoltaAlmoco = timeToMinutes(todayRec.voltaAlmoco);
+                const nowMins = timeToMinutes(getCurrentLocalTimeHHMM()) || 0;
+
+                if (mVoltaAlmoco !== null) {
+                    exitSubEl.textContent = `Previsão de saída: ${minutesToColonHHMM(nowMins + remainingMins)}`;
+                } else if (mSaidaAlmoco !== null) {
+                    const estReturn = Math.max(nowMins, mSaidaAlmoco + lunchMins);
+                    exitSubEl.textContent = `Prev. saída (${lunchTag} almoço): ${minutesToColonHHMM(estReturn + remainingMins)}`;
+                } else if (mEntrada !== null) {
+                    exitSubEl.textContent = `Prev. saída (c/ ${lunchTag} almoço): ${minutesToColonHHMM(nowMins + remainingMins + lunchMins)}`;
+                } else if (defaultEntryMins !== null) {
+                    const plannedExit = minutesToColonHHMM(defaultEntryMins + metrics.expectedMinutes + lunchMins);
+                    exitSubEl.textContent = `Prev. saída (entrada ${workConfig.defaultEntryTime}): ${plannedExit}`;
+                } else {
+                    exitSubEl.textContent = `Para cumprir ${minutesToHHMM(metrics.expectedMinutes)}`;
+                }
+            }
+
+            const allRecords = loadRecords();
+            let totalBalance = 0;
+            allRecords.forEach(r => {
+                const liveFlag = (r.date === todayStr && !r.saida);
+                totalBalance += calculateRecordMetrics(r, liveFlag).balanceMinutes;
+            });
+
+            const totalBalEl = document.getElementById('kpiTotalBalance');
+            totalBalEl.textContent = minutesToHHMM(totalBalance, true);
+            totalBalEl.className = `font-mono text-2xl font-bold mt-1 ${
+                totalBalance >= 0 ? 'text-emerald-500' : 'text-rose-500'
+            }`;
+            document.getElementById('kpiTotalBalanceSub').textContent =
+                `Modelo: ${CALC_MODEL_LABELS[workConfig.calcModel]} • Semana ${workConfig.weeklyHours}h`;
+
+            renderRecentTable(allRecords.slice(0, 5));
+        }
+
+        function saveQuickTodayObs() {
+            const todayStr = getTodayLocalStr();
+            const obsValue = document.getElementById('quickTodayObs').value.trim();
+            const existing = getRecordByDate(todayStr) || {
+                date: todayStr,
+                dayType: isConfiguredDayOff(todayStr) ? 'folga' : 'normal',
+                entrada: '',
+                saidaAlmoco: '',
+                voltaAlmoco: '',
+                saida: '',
+                obs: ''
+            };
+            existing.obs = obsValue;
+            upsertRecord(existing);
+            showToast('Observação do dia atualizada!', 'success');
+        }
+
+        function renderRecentTable(records) {
+            const tbody = document.getElementById('recentTableBody');
+            const todayStr = getTodayLocalStr();
+
+            if (!records || records.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-8 text-center text-sm theme-text-muted">
+                            Nenhum registro encontrado. Clique em "1. Entrada" acima ou faça um lançamento manual.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = records.map(r => {
+                const isLive = (r.date === todayStr && !r.saida);
+                const m = calculateRecordMetrics(r, isLive);
+                const balClass = m.balanceMinutes >= 0
+                    ? 'text-emerald-500 bg-emerald-500/15'
+                    : 'text-rose-500 bg-rose-500/15';
+
+                return `
+                    <tr class="transition-colors">
+                        <td class="py-3 px-4 font-mono text-xs font-semibold theme-text-primary whitespace-nowrap">
+                            ${formatDateBR(r.date)} <span class="theme-text-muted font-normal">(${getWeekdayBR(r.date)})</span>
+                        </td>
+                        <td class="py-3 px-4 text-xs theme-text-secondary whitespace-nowrap">${escapeHTML(DAY_TYPE_LABELS[m.dayType])}</td>
+                        <td class="py-3 px-4 font-mono text-xs theme-text-secondary">${r.entrada || '--:--'}</td>
+                        <td class="py-3 px-4 font-mono text-xs theme-text-secondary">${r.saidaAlmoco || '--:--'}</td>
+                        <td class="py-3 px-4 font-mono text-xs theme-text-secondary">${r.voltaAlmoco || '--:--'}</td>
+                        <td class="py-3 px-4 font-mono text-xs theme-text-secondary">${r.saida || '--:--'}</td>
+                        <td class="py-3 px-4 font-mono text-xs font-semibold theme-text-primary whitespace-nowrap">${minutesToHHMM(m.workedMinutes)}</td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md ${balClass}">
+                                ${minutesToHHMM(m.balanceMinutes, true)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <button type="button" onclick="openEditModal('${r.date}')" class="text-xs font-medium px-2 py-1 rounded theme-accent-soft">Editar</button>
+                            <button type="button" onclick="askDeleteRecord('${r.date}')" class="text-xs font-medium text-rose-500 px-2 py-1 rounded hover:bg-rose-500/10">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * ============================================================================
+         * 7. RELATÓRIOS, ESPELHO DETALHADO E EXPORTAÇÃO CSV UTF-8 BOM
+         * ============================================================================
+         */
+
+        function syncPeriodInputs(source) {
+            const relInicio = document.getElementById('filterDataInicio');
+            const relFim = document.getElementById('filterDataFim');
+            const espInicio = document.getElementById('espelhoDataInicio');
+            const espFim = document.getElementById('espelhoDataFim');
+
+            if (source === 'relatorios') {
+                espInicio.value = relInicio.value;
+                espFim.value = relFim.value;
+            } else if (source === 'espelho') {
+                relInicio.value = espInicio.value;
+                relFim.value = espFim.value;
+            }
+
+            renderReport();
+            renderDetailedMirror();
+        }
+
+        function setQuickPeriod(preset) {
+            const now = new Date();
+            let start = new Date(now.getFullYear(), now.getMonth(), 1);
+            let end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+            if (preset === 'mesAtual') {
+                start = new Date(now.getFullYear(), now.getMonth(), 1);
+                end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+            } else if (preset === 'ultimos7') {
+                start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+                end = now;
+            } else if (preset === 'ultimos15') {
+                start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 14);
+                end = now;
+            } else if (preset === 'mesAnterior') {
+                start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+                end = new Date(now.getFullYear(), now.getMonth(), 0);
+            }
+
+            const startStr = getLocalDateStr(start);
+            const endStr = getLocalDateStr(end);
+
+            document.getElementById('filterDataInicio').value = startStr;
+            document.getElementById('filterDataFim').value = endStr;
+            document.getElementById('espelhoDataInicio').value = startStr;
+            document.getElementById('espelhoDataFim').value = endStr;
+
+            renderReport();
+            renderDetailedMirror();
+        }
+
+        function getFilteredReportRecords() {
+            const dataInicio = document.getElementById('filterDataInicio').value;
+            const dataFim = document.getElementById('filterDataFim').value;
+            const allRecords = loadRecords();
+
+            return allRecords.filter(r => {
+                if (dataInicio && r.date < dataInicio) return false;
+                if (dataFim && r.date > dataFim) return false;
+                return true;
+            }).sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function renderReport() {
+            const dataInicio = document.getElementById('filterDataInicio').value;
+            const dataFim = document.getElementById('filterDataFim').value;
+            const filtered = getFilteredReportRecords();
+            const todayStr = getTodayLocalStr();
+
+            let totalWorked = 0;
+            let totalExpected = 0;
+            let totalBalance = 0;
+            let workedDays = 0;
+            let offOrHolidayDays = 0;
+
+            filtered.forEach(r => {
+                const isLive = (r.date === todayStr && !r.saida);
+                const m = calculateRecordMetrics(r, isLive);
+                totalWorked += m.workedMinutes;
+                totalExpected += m.expectedMinutes;
+                totalBalance += m.balanceMinutes;
+
+                if (m.workedMinutes > 0) {
+                    workedDays++;
+                }
+                if (m.dayType === 'folga' || m.dayType === 'feriado_folga') {
+                    offOrHolidayDays++;
+                }
+            });
+
+            const daysCount = filtered.length;
+            const avgMinutes = daysCount > 0 ? Math.round(totalWorked / daysCount) : 0;
+
+            document.getElementById('repTotalWorked').textContent = minutesToHHMM(totalWorked);
+            document.getElementById('repPeriodLabel').textContent =
+                `${dataInicio ? formatDateBR(dataInicio) : 'Início'} até ${dataFim ? formatDateBR(dataFim) : 'Hoje'}`;
+
+            document.getElementById('repExpectedTotal').textContent = minutesToHHMM(totalExpected);
+            document.getElementById('repExpectedSub').textContent =
+                `Semana ${workConfig.weeklyHours}h • ${CALC_MODEL_LABELS[workConfig.calcModel]}`;
+
+            const balEl = document.getElementById('repPeriodBalance');
+            balEl.textContent = minutesToHHMM(totalBalance, true);
+            balEl.className = `font-mono text-2xl font-bold mt-1 ${totalBalance >= 0 ? 'text-emerald-500' : 'text-rose-500'}`;
+            document.getElementById('repDailyAvgLabel').textContent = `Média diária: ${minutesToHHMM(avgMinutes)} • HE ${workConfig.overtimeRate}%`;
+
+            document.getElementById('repDaysCount').textContent = String(workedDays);
+            document.getElementById('repDayBreakdown').textContent = `Folgas/Feriados: ${offOrHolidayDays} • Total: ${daysCount}`;
+            document.getElementById('navEspelhoCount').textContent = String(daysCount);
+        }
+
+        function renderDetailedMirror() {
+            const dataInicio = document.getElementById('espelhoDataInicio').value;
+            const dataFim = document.getElementById('espelhoDataFim').value;
+            const filtered = getFilteredReportRecords();
+            const todayStr = getTodayLocalStr();
+
+            document.getElementById('espelhoTableSubtitle').textContent =
+                `${filtered.length} registro(s) detalhado(s) no período de ${formatDateBR(dataInicio)} a ${formatDateBR(dataFim)}`;
+            document.getElementById('navEspelhoCount').textContent = String(filtered.length);
+
+            const tbody = document.getElementById('espelhoTableBody');
+            const tfoot = document.getElementById('espelhoTableFoot');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="13" class="py-10 text-center text-sm theme-text-muted">
+                            Nenhum registro encontrado dentro do período selecionado (${formatDateBR(dataInicio)} a ${formatDateBR(dataFim)}).
+                        </td>
+                    </tr>
+                `;
+                tfoot.innerHTML = '';
+                return;
+            }
+
+            let sumLunch = 0;
+            let sumWorked = 0;
+            let sumExpected = 0;
+            let sumBalance = 0;
+
+            tbody.innerHTML = filtered.map(r => {
+                const isLive = (r.date === todayStr && !r.saida);
+                const m = calculateRecordMetrics(r, isLive);
+
+                sumLunch += m.lunchMinutes;
+                sumWorked += m.workedMinutes;
+                sumExpected += m.expectedMinutes;
+                sumBalance += m.balanceMinutes;
+
+                const balClass = m.balanceMinutes >= 0
+                    ? 'text-emerald-500 bg-emerald-500/15'
+                    : 'text-rose-500 bg-rose-500/15';
+
+                let typeBadgeClass = 'theme-subtle theme-text-secondary';
+                if (m.dayType === 'feriado_trabalhado') {
+                    typeBadgeClass = 'bg-amber-500/15 text-amber-500';
+                } else if (m.dayType === 'feriado_folga') {
+                    typeBadgeClass = 'bg-sky-500/15 text-sky-500';
+                } else if (m.dayType === 'folga') {
+                    typeBadgeClass = 'bg-indigo-500/15 text-indigo-400';
+                }
+
+                const safeObs = escapeHTML(r.obs);
+
+                return `
+                    <tr class="transition-colors">
+                        <td class="py-3 px-3.5 font-mono text-xs font-semibold theme-text-primary whitespace-nowrap">${formatDateBR(r.date)}</td>
+                        <td class="py-3 px-3 text-xs theme-text-muted">${getWeekdayBR(r.date)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${typeBadgeClass}">
+                                ${escapeHTML(DAY_TYPE_LABELS[m.dayType])}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-secondary">${r.entrada || '--:--'}</td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-secondary">${r.saidaAlmoco || '--:--'}</td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-muted">${minutesToHHMM(m.lunchMinutes)}</td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-secondary">${r.voltaAlmoco || '--:--'}</td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-secondary">${r.saida || '--:--'}</td>
+                        <td class="py-3 px-3 font-mono text-xs font-semibold theme-text-primary whitespace-nowrap">${minutesToHHMM(m.workedMinutes)}</td>
+                        <td class="py-3 px-3 font-mono text-xs theme-text-muted whitespace-nowrap">${minutesToHHMM(m.expectedMinutes)}</td>
+                        <td class="py-3 px-3 whitespace-nowrap">
+                            <span class="font-mono text-xs font-semibold px-2 py-0.5 rounded-md ${balClass}">
+                                ${minutesToHHMM(m.balanceMinutes, true)}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-xs theme-text-secondary max-w-[200px]">
+                            ${safeObs ? `<span class="truncate block theme-text-muted" title="${safeObs}">${safeObs}</span>` : '<span class="theme-text-muted">—</span>'}
+                        </td>
+                        <td class="py-3 px-3.5 text-right space-x-1 whitespace-nowrap no-print">
+                            <button type="button" onclick="openEditModal('${r.date}')" class="text-xs font-medium px-2 py-1 rounded theme-accent-soft">Editar</button>
+                            <button type="button" onclick="askDeleteRecord('${r.date}')" class="text-xs font-medium text-rose-500 px-2 py-1 rounded hover:bg-rose-500/10">Excluir</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const totalBalColor = sumBalance >= 0 ? 'text-emerald-500' : 'text-rose-500';
+            tfoot.innerHTML = `
+                <tr>
+                    <td colspan="5" class="py-3.5 px-3.5 theme-text-primary">
+                        TOTAL CONSOLIDADO (${filtered.length} dia(s))
+                    </td>
+                    <td class="py-3.5 px-3 font-mono theme-text-secondary">${minutesToHHMM(sumLunch)}</td>
+                    <td colspan="2" class="py-3.5 px-3 theme-text-muted font-normal"></td>
+                    <td class="py-3.5 px-3 font-mono theme-text-primary">${minutesToHHMM(sumWorked)}</td>
+                    <td class="py-3.5 px-3 font-mono theme-text-secondary">${minutesToHHMM(sumExpected)}</td>
+                    <td class="py-3.5 px-3 font-mono ${totalBalColor}">${minutesToHHMM(sumBalance, true)}</td>
+                    <td colspan="2" class="py-3.5 px-3.5 text-right theme-text-muted font-normal no-print">Semana ${workConfig.weeklyHours}h • Almoço ${getLunchLabel()} • HE ${workConfig.overtimeRate}%</td>
+                </tr>
+            `;
+        }
+
+        function printDetailedMirror() {
+            switchTab('espelho');
+            setTimeout(() => {
+                window.print();
+            }, 150);
+        }
+
+        function copySummaryToClipboard() {
+            const dataInicio = document.getElementById('filterDataInicio').value;
+            const dataFim = document.getElementById('filterDataFim').value;
+            const filtered = getFilteredReportRecords();
+            const todayStr = getTodayLocalStr();
+
+            let totalWorked = 0;
+            let totalExpected = 0;
+            let totalBalance = 0;
+
+            filtered.forEach(r => {
+                const isLive = (r.date === todayStr && !r.saida);
+                const m = calculateRecordMetrics(r, isLive);
+                totalWorked += m.workedMinutes;
+                totalExpected += m.expectedMinutes;
+                totalBalance += m.balanceMinutes;
+            });
+
+            const summaryText = [
+                `RESUMO DE PONTO — PONTO ELEGANTE`,
+                `Período: ${formatDateBR(dataInicio)} a ${formatDateBR(dataFim)}`,
+                `Carga Semanal: ${workConfig.weeklyHours}h • Entrada Padrão: ${workConfig.defaultEntryTime} • Almoço: ${getLunchLabel()} • Modelo: ${CALC_MODEL_LABELS[workConfig.calcModel]} • HE: ${workConfig.overtimeRate}%`,
+                `Dias registrados: ${filtered.length}`,
+                `Total trabalhado: ${minutesToHHMM(totalWorked)}`,
+                `Meta esperada: ${minutesToHHMM(totalExpected)}`,
+                `Saldo acumulado: ${minutesToHHMM(totalBalance, true)}`
+            ].join('\n');
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(summaryText)
+                    .then(() => showToast('Resumo do período copiado para a área de transferência!', 'success'))
+                    .catch(() => fallbackCopyText(summaryText));
+            } else {
+                fallbackCopyText(summaryText);
+            }
+        }
+
+        function fallbackCopyText(text) {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+            showToast('Resumo do período copiado para a área de transferência!', 'success');
+        }
+
+        function exportReportCSV() {
+            const dataInicio = document.getElementById('filterDataInicio').value;
+            const dataFim = document.getElementById('filterDataFim').value;
+            const filtered = getFilteredReportRecords();
+            const todayStr = getTodayLocalStr();
+
+            if (filtered.length === 0) {
+                showToast('Não há registros no período selecionado para exportar.', 'error');
+                return;
+            }
+
+            const headers = [
+                'Data',
+                'Dia da Semana',
+                'Tipo de Dia',
+                '1a Entrada',
+                '1a Saida (Almoco)',
+                'Intervalo',
+                '2a Entrada (Retorno)',
+                '2a Saida',
+                'Total Trabalhado',
+                'Meta Diaria',
+                'Saldo',
+                'Observacoes'
+            ];
+
+            let totalLunch = 0;
+            let totalWorked = 0;
+            let totalExpected = 0;
+            let totalBalance = 0;
+
+            const rows = filtered.map(r => {
+                const isLive = (r.date === todayStr && !r.saida);
+                const m = calculateRecordMetrics(r, isLive);
+
+                totalLunch += m.lunchMinutes;
+                totalWorked += m.workedMinutes;
+                totalExpected += m.expectedMinutes;
+                totalBalance += m.balanceMinutes;
+
+                const cleanObs = (r.obs || '').replace(/"/g, '""').replace(/[\r\n]+/g, ' ');
+
+                return [
+                    formatDateBR(r.date),
+                    getWeekdayBR(r.date),
+                    DAY_TYPE_LABELS[m.dayType],
+                    r.entrada || '',
+                    r.saidaAlmoco || '',
+                    minutesToHHMM(m.lunchMinutes),
+                    r.voltaAlmoco || '',
+                    r.saida || '',
+                    minutesToHHMM(m.workedMinutes),
+                    minutesToHHMM(m.expectedMinutes),
+                    minutesToHHMM(m.balanceMinutes, true),
+                    `"${cleanObs}"`
+                ].join(';');
+            });
+
+            rows.push([
+                'TOTAL CONSOLIDADO',
+                `${filtered.length} dia(s)`,
+                '',
+                '',
+                '',
+                minutesToHHMM(totalLunch),
+                '',
+                '',
+                minutesToHHMM(totalWorked),
+                minutesToHHMM(totalExpected),
+                minutesToHHMM(totalBalance, true),
+                '""'
+            ].join(';'));
+
+            const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            const fileStart = dataInicio || 'inicio';
+            const fileEnd = dataFim || getTodayLocalStr();
+            link.href = url;
+            link.download = `ponto_elegante_${fileStart}_a_${fileEnd}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            showToast('CSV exportado com UTF-8 BOM para Excel!', 'success');
+        }
+
+        /**
+         * ============================================================================
+         * 8. NAVEGAÇÃO, MODAIS E NOTIFICAÇÕES TOAST
+         * ============================================================================
+         */
+
+        function updateTabStyles() {
+            const navs = {
+                hoje: document.getElementById('navHoje'),
+                relatorios: document.getElementById('navRelatorios'),
+                espelho: document.getElementById('navEspelho'),
+                configuracoes: document.getElementById('navConfiguracoes')
+            };
+
+            Object.keys(navs).forEach(key => {
+                const el = navs[key];
+                const isActive = key === currentTab;
+                if (isActive) {
+                    el.style.backgroundColor = 'var(--bg-active-tab)';
+                    el.style.color = 'var(--accent-text)';
+                    el.classList.add('shadow-xs');
+                } else {
+                    el.style.backgroundColor = 'transparent';
+                    el.style.color = 'var(--text-secondary)';
+                    el.classList.remove('shadow-xs');
+                }
+            });
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const views = {
+                hoje: document.getElementById('viewHoje'),
+                relatorios: document.getElementById('viewRelatorios'),
+                espelho: document.getElementById('viewEspelho'),
+                configuracoes: document.getElementById('viewConfiguracoes')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (key === tab) {
+                    views[key].classList.remove('hidden');
+                } else {
+                    views[key].classList.add('hidden');
+                }
+            });
+
+            updateTabStyles();
+
+            if (tab === 'hoje') renderTodayDashboard();
+            if (tab === 'relatorios') renderReport();
+            if (tab === 'espelho') renderDetailedMirror();
+            if (tab === 'configuracoes') syncConfigUI();
+        }
+
+        function openEditModal(dateStr = null) {
+            const targetDate = dateStr || getTodayLocalStr();
+            const existing = getRecordByDate(targetDate);
+
+            document.getElementById('modalTitle').textContent = existing
+                ? `Editar Ponto — ${formatDateBR(targetDate)}`
+                : 'Novo Lançamento Manual';
+
+            document.getElementById('editDate').value = targetDate;
+            document.getElementById('editDayType').value = existing
+                ? resolveDayType(existing)
+                : (isConfiguredDayOff(targetDate) ? 'folga' : 'normal');
+            document.getElementById('editEntrada').value = existing ? (existing.entrada || '') : '';
+            document.getElementById('editSaidaAlmoco').value = existing ? (existing.saidaAlmoco || '') : '';
+            document.getElementById('editVoltaAlmoco').value = existing ? (existing.voltaAlmoco || '') : '';
+            document.getElementById('editSaida').value = existing ? (existing.saida || '') : '';
+            document.getElementById('editObs').value = existing ? (existing.obs || '') : '';
+
+            const modal = document.getElementById('editModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function onEditDateChanged() {
+            const dStr = document.getElementById('editDate').value;
+            if (!dStr) return;
+            const existing = getRecordByDate(dStr);
+            document.getElementById('editDayType').value = existing
+                ? resolveDayType(existing)
+                : (isConfiguredDayOff(dStr) ? 'folga' : 'normal');
+        }
+
+        function closeEditModal() {
+            const modal = document.getElementById('editModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveManualRecord(event) {
+            event.preventDefault();
+            const dateVal = document.getElementById('editDate').value;
+            if (!dateVal) {
+                showToast('Informe uma data válida.', 'error');
+                return;
+            }
+
+            const recordData = {
+                date: dateVal,
+                dayType: document.getElementById('editDayType').value,
+                entrada: document.getElementById('editEntrada').value,
+                saidaAlmoco: document.getElementById('editSaidaAlmoco').value,
+                voltaAlmoco: document.getElementById('editVoltaAlmoco').value,
+                saida: document.getElementById('editSaida').value,
+                obs: document.getElementById('editObs').value.trim()
+            };
+
+            upsertRecord(recordData);
+            closeEditModal();
+            showToast(`Registro de ${formatDateBR(dateVal)} salvo com sucesso!`, 'success');
+        }
+
+        function askDeleteRecord(dateStr) {
+            pendingDeleteDate = dateStr;
+            document.getElementById('deleteModalText').textContent =
+                `Tem certeza que deseja excluir permanentemente o registro do dia ${formatDateBR(dateStr)}?`;
+
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('confirmDeleteBtn').onclick = () => {
+                if (pendingDeleteDate) {
+                    deleteRecordByDate(pendingDeleteDate);
+                    showToast(`Registro de ${formatDateBR(pendingDeleteDate)} removido.`, 'success');
+                    pendingDeleteDate = null;
+                }
+                closeDeleteModal();
+            };
+        }
+
+        function closeDeleteModal() {
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+
+            const colors = type === 'error'
+                ? 'bg-rose-950 text-rose-100 border-rose-700'
+                : 'bg-slate-900 text-white border-slate-700';
+
+            const dotColor = type === 'error' ? 'bg-rose-400' : 'bg-emerald-400';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-lg text-xs font-medium transition-all duration-300 ${colors}`;
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function refreshAllViews() {
+            renderTodayDashboard();
+            renderReport();
+            renderDetailedMirror();
+        }
+
+        /**
+         * INICIALIZAÇÃO DA APLICAÇÃO
+         */
+        window.addEventListener('DOMContentLoaded', () => {
+            loadWorkConfig();
+            syncConfigUI();
+
+            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'elegance';
+            applyTheme(savedTheme, false);
+
+            if (loadRecords().length === 0) {
+                seedSampleData(true);
+            }
+
+            setQuickPeriod('mesAtual');
+            switchTab('hoje');
+            updateLiveClock();
+            setInterval(updateLiveClock, 1000);
+            refreshAllViews();
+        });
+    </script>
+</body>
+</html>
